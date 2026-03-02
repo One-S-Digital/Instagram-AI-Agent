@@ -147,3 +147,29 @@ This project is licensed under the MIT License. See the LICENSE file for details
 
 - V1 Render build plan: [Guides/V1-Render-Build-Plan.md](Guides/V1-Render-Build-Plan.md)
 
+
+
+## V1 Services (Render-ready)
+
+### API service
+```sh
+npm run build
+npm run start:api
+```
+
+### Worker service
+```sh
+npm run build
+npm run start:worker
+```
+
+### Frontend dashboard
+Serve `frontend/` as a static site (Render Static Site). The UI follows shadcn-style component patterns for cards, inputs, and buttons.
+
+### Required environment variables
+- `MONGODB_URI`
+- `JWT_SECRET`
+- `ADMIN_PASSWORD`
+- `ADMIN_USERNAME` (optional, defaults to `admin`)
+- `COOKIE_DIR` (worker only, defaults to `/data/cookies`)
+- `QUEUE_NAME` (optional, defaults to `instagram-jobs`)

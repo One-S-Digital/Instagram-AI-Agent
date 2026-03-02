@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: instagram-api
+    env: node
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:api
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: QUEUE_NAME
+        value: instagram-jobs
+
+  - type: worker
+    name: instagram-worker
+    env: node
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:worker
+    disk:
+      name: instagram-worker-data
+      mountPath: /data
+      sizeGB: 2
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: COOKIE_DIR
+        value: /data/cookies
+      - key: QUEUE_NAME
+        value: instagram-jobs
+
+  - type: static
+    name: instagram-frontend
+    rootDir: frontend
+    staticPublishPath: .
