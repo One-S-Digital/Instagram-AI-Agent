@@ -120,8 +120,12 @@ Create `render.yaml` defining:
 - `JWT_SECRET`
 - `REDIS_URL`
 - `QUEUE_NAME`
-- `GEMINI_API_KEY_*` (or consolidated single key in future)
+- Gemini keys must be set as explicit variables (Render does not support wildcard env names):
+  - `GEMINI_API_KEY_1` ... `GEMINI_API_KEY_50` (matching current key-rotation code), or
+  - a single consolidated key strategy after refactor.
 - `IGusername`, `IGpassword` (or account vault integration later)
+
+> All secrets must be configured in Render's environment variable settings (or secret files) and never committed to this repository.
 
 ---
 

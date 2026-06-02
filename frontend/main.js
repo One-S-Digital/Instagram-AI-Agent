@@ -2,6 +2,19 @@ let token = '';
 
 const byId = (id) => document.getElementById(id);
 
+const readResponseBody = async (response) => {
+  const rawText = await response.text();
+  if (!rawText) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    return rawText;
+  }
+};
+
 const apiRequest = async (path, options = {}) => {
   const baseUrl = byId('apiBaseUrl').value.trim();
   const headers = { 'Content-Type': 'application/json', ...(options.headers ?? {}) };
@@ -10,10 +23,12 @@ const apiRequest = async (path, options = {}) => {
   }
 
   const response = await fetch(`${baseUrl}${path}`, { ...options, headers });
-  const data = await response.json();
+  const data = await readResponseBody(response);
   if (!response.ok) {
-    throw new Error(data.message ?? 'Request failed');
+    const message = typeof data === 'object' && data && 'message' in data ? data.message : 'Request failed';
+    throw new Error(String(message));
   }
+
   return data;
 };
 
@@ -29,6 +44,7 @@ byId('loginBtn').addEventListener('click', async () => {
     token = data.accessToken;
     byId('authStatus').textContent = 'Authenticated';
   } catch (error) {
+    token = '';
     byId('authStatus').textContent = `Login failed: ${error.message}`;
   }
 });

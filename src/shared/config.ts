@@ -19,6 +19,8 @@ export const config = {
   adminPassword: required(process.env.ADMIN_PASSWORD, 'ADMIN_PASSWORD'),
   cookieDir: process.env.COOKIE_DIR ?? '/data/cookies',
   workerPollMs: Number(process.env.WORKER_POLL_MS ?? 3000),
+  staleJobThresholdMs: Number(process.env.STALE_JOB_THRESHOLD_MS ?? 10 * 60 * 1000),
+  frontendOrigin: process.env.FRONTEND_ORIGIN ?? '*',
 };
 
 export type JobType = 'runHashtagEngagement' | 'processPostUrl' | 'loginAndSaveSession';

@@ -28,11 +28,20 @@ export const verifyAccessToken = (token: string): TokenPayload | null => {
 
   const payloadStr = decode(payloadEncoded);
   const expected = crypto.createHmac('sha256', config.apiTokenSecret).update(payloadStr).digest('base64url');
-  if (expected !== signature) {
+
+  const expectedBuffer = Buffer.from(expected);
+  const signatureBuffer = Buffer.from(signature);
+  if (expectedBuffer.length !== signatureBuffer.length || !crypto.timingSafeEqual(expectedBuffer, signatureBuffer)) {
     return null;
   }
 
-  const payload = JSON.parse(payloadStr) as TokenPayload;
+  let payload: TokenPayload;
+  try {
+    payload = JSON.parse(payloadStr) as TokenPayload;
+  } catch {
+    return null;
+  }
+
   if (payload.exp < Math.floor(Date.now() / 1000)) {
     return null;
   }

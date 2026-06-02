@@ -13,16 +13,16 @@
         <p class="muted">Shadcn-inspired dashboard for API + worker orchestration.</p>
 
         <div class="field-row">
-          <label>API Base URL</label>
+          <label for="apiBaseUrl">API Base URL</label>
           <input id="apiBaseUrl" class="input" value="http://localhost:3000" />
         </div>
         <div class="grid two">
           <div class="field-row">
-            <label>Username</label>
+            <label for="username">Username</label>
             <input id="username" class="input" value="admin" />
           </div>
           <div class="field-row">
-            <label>Password</label>
+            <label for="password">Password</label>
             <input id="password" type="password" class="input" placeholder="••••••" />
           </div>
         </div>
@@ -34,7 +34,7 @@
         <h2>Submit Job</h2>
         <div class="grid two">
           <div class="field-row">
-            <label>Job Type</label>
+            <label for="jobType">Job Type</label>
             <select id="jobType" class="input">
               <option value="runHashtagEngagement">runHashtagEngagement</option>
               <option value="processPostUrl">processPostUrl</option>
@@ -42,7 +42,7 @@
             </select>
           </div>
           <div class="field-row">
-            <label>Payload (JSON)</label>
+            <label for="payload">Payload (JSON)</label>
             <textarea id="payload" class="input textarea">{"hashtag":"ai","maxPosts":2}</textarea>
           </div>
         </div>
@@ -54,11 +54,11 @@
         <h2>Track Job</h2>
         <div class="grid two">
           <div class="field-row">
-            <label>Job ID</label>
+            <label for="jobId">Job ID</label>
             <input id="jobId" class="input" placeholder="Mongo ObjectId" />
           </div>
           <div class="field-row">
-            <label>Polling</label>
+            <label for="pollBtn">Polling</label>
             <button id="pollBtn" class="btn secondary">Fetch status</button>
           </div>
         </div>

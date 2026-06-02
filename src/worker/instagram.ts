@@ -10,9 +10,18 @@ const ensureCookieDir = async () => {
   await fs.mkdir(config.cookieDir, { recursive: true });
 };
 
+const safeAccountName = (account: string): string => {
+  const cleaned = account.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+  if (!cleaned) {
+    return 'default';
+  }
+  return cleaned;
+};
+
 export const runHashtagEngagement = async (jobId: mongoose.Types.ObjectId, payload: Record<string, unknown>) => {
   const hashtag = String(payload.hashtag ?? 'technology');
-  const maxPosts = Number(payload.maxPosts ?? 3);
+  const rawMaxPosts = Number(payload.maxPosts ?? 3);
+  const maxPosts = Number.isFinite(rawMaxPosts) ? Math.min(Math.max(Math.floor(rawMaxPosts), 1), 50) : 3;
   await appendJobLog(jobId, `Starting hashtag engagement for #${hashtag}.`);
 
   for (let index = 1; index <= maxPosts; index += 1) {
@@ -38,8 +47,13 @@ export const processPostUrl = async (jobId: mongoose.Types.ObjectId, payload: Re
 
 export const loginAndSaveSession = async (jobId: mongoose.Types.ObjectId, payload: Record<string, unknown>) => {
   await ensureCookieDir();
-  const account = String(payload.account ?? 'default');
-  const cookiePath = path.join(config.cookieDir, `${account}.json`);
+  const account = safeAccountName(String(payload.account ?? 'default'));
+  const cookiePath = path.resolve(config.cookieDir, `${account}.json`);
+  const cookieDirResolved = path.resolve(config.cookieDir);
+  if (!cookiePath.startsWith(`${cookieDirResolved}${path.sep}`) && cookiePath !== path.join(cookieDirResolved, `${account}.json`)) {
+    throw new Error('Invalid account name for cookie path');
+  }
+
   await appendJobLog(jobId, `Refreshing session for account ${account}.`);
 
   const cookieData = {

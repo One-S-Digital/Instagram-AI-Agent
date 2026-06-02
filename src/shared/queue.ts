@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { JobModel } from '../models/job';
 import { JobLogModel } from '../models/jobLog';
 import type { JobType } from './config';
+import { config } from './config';
 
 export interface CreateJobInput {
   type: JobType;
@@ -19,8 +20,15 @@ export const enqueueJob = async (input: CreateJobInput) => {
 };
 
 export const claimNextJob = async () => {
+  const staleCutoff = new Date(Date.now() - config.staleJobThresholdMs);
   return JobModel.findOneAndUpdate(
-    { status: 'queued' },
+    {
+      $or: [
+        { status: 'queued' },
+        { status: 'running', startedAt: { $lt: staleCutoff } },
+      ],
+      $expr: { $lt: ['$attempts', '$maxAttempts'] },
+    },
     {
       $set: { status: 'running', startedAt: new Date() },
       $inc: { attempts: 1 },

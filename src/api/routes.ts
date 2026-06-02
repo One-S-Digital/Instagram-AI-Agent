@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Router, type Request, type Response, type NextFunction, type RequestHandler } from 'express';
 import { createAccessToken, verifyAccessToken } from '../shared/auth';
 import { config, type JobType } from '../shared/config';
@@ -55,7 +56,13 @@ router.post('/jobs', authMiddleware, async (req: Request, res: Response, next: N
 
 router.get('/jobs/:id', authMiddleware, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const job = await JobModel.findById(req.params.id).lean() as Record<string, unknown> | null;
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      res.status(400).json({ message: 'Invalid job id' });
+      return;
+    }
+
+    const job = (await JobModel.findById(id).lean()) as Record<string, unknown> | null;
     if (!job) {
       res.status(404).json({ message: 'Job not found' });
       return;
