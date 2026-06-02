@@ -1,53 +1,48 @@
 import express, { Application } from 'express';
 import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
-import helmet from 'helmet'; // For securing HTTP headers
+import helmet from 'helmet';
+import path from 'path';
 
-import { runInstagram } from './client/Instagram';
 import logger, { setupErrorHandlers } from './config/logger';
-import { setup_HandleError } from './utils';
 import { connectDB } from './config/db';
-// import { main as twitterMain } from './client/Twitter'; //
-// import { main as githubMain } from './client/GitHub'; // 
+import dashboardRouter, { pushLog } from './routes/dashboard';
 
-// Set up process-level error handlers
 setupErrorHandlers();
-
-// Initialize environment variables
 dotenv.config();
 
 const app: Application = express();
 
-// Connect to the database
 connectDB();
 
-// Middleware setup
-app.use(helmet({ xssFilter: true, noSniff: true })); // Security headers
-app.use(express.json()); // JSON body parsing
-app.use(express.urlencoded({ extended: true, limit: '1kb' })); // URL-encoded data
-app.use(cookieParser()); // Cookie parsing
+// Patch logger so all log calls also stream to the dashboard
+const origInfo  = logger.info.bind(logger);
+const origWarn  = logger.warn.bind(logger);
+const origError = logger.error.bind(logger);
+(logger as any).info  = (msg: unknown, ...rest: unknown[]) => { (origInfo as (...a: unknown[]) => void)(msg, ...rest);  pushLog('info',  String(msg)); };
+(logger as any).warn  = (msg: unknown, ...rest: unknown[]) => { (origWarn as (...a: unknown[]) => void)(msg, ...rest);  pushLog('warn',  String(msg)); };
+(logger as any).error = (msg: unknown, ...rest: unknown[]) => { (origError as (...a: unknown[]) => void)(msg, ...rest); pushLog('error', String(msg)); };
 
-const runAgents = async () => {
-    while (true) {
-        logger.info("Starting Instagram agent iteration...");
-        await runInstagram();
-        logger.info("Instagram agent iteration finished.");
+// Security headers — allow SSE and dashboard assets
+app.use(helmet({
+    xssFilter: true,
+    noSniff: true,
+    contentSecurityPolicy: false, // relax for dashboard Google Fonts
+}));
 
-        // logger.info("Starting Twitter agent...");
-        // await twitterMain();
-        // logger.info("Twitter agent finished.");
+app.use(express.json());
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
+app.use(cookieParser());
 
-        // logger.info("Starting GitHub agent...");
-        // await githubMain();
-        // logger.info("GitHub agent finished.");
+// Serve the dashboard static files
+app.use(express.static(path.join(process.cwd(), 'public')));
 
-        // Wait for 30 seconds before next iteration
-        await new Promise(resolve => setTimeout(resolve, 30000));
-    }
-};
+// API routes
+app.use('/api', dashboardRouter);
 
-runAgents().catch(error => {
-    setup_HandleError(error , "Error running agents:");
+// Fallback: serve index.html for any non-API route
+app.get('*', (_req, res) => {
+    res.sendFile(path.join(process.cwd(), 'public', 'index.html'));
 });
 
 export default app;

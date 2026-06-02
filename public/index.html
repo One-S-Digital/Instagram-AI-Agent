@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Riona — Instagram AI Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">R</div>
+    <div>
+      <div class="brand-name">Riona</div>
+      <div class="brand-sub">Instagram AI Agent</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-page="dashboard">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a href="#" class="nav-item" data-page="characters">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Characters
+    </a>
+    <a href="#" class="nav-item" data-page="training">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      Training
+    </a>
+    <a href="#" class="nav-item" data-page="config">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>
+      Configuration
+    </a>
+    <a href="#" class="nav-item" data-page="logs">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+      Logs
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="status-dot" id="globalStatus"></div>
+    <span id="globalStatusText">Idle</span>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main">
+
+  <!-- ── DASHBOARD PAGE ─────────────────────────────── -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <h1>Dashboard</h1>
+      <div class="header-actions">
+        <button class="btn btn-danger" id="btnStop" style="display:none">Stop Agent</button>
+        <button class="btn btn-primary" id="btnStart">Start Agent</button>
+      </div>
+    </div>
+
+    <div id="alertBanner" class="alert" style="display:none"></div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--blue">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        </div>
+        <div>
+          <div class="stat-value" id="statLikes">0</div>
+          <div class="stat-label">Posts Liked</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--purple">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        </div>
+        <div>
+          <div class="stat-value" id="statComments">0</div>
+          <div class="stat-label">Comments Posted</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--green">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+        </div>
+        <div>
+          <div class="stat-value" id="statUptime">—</div>
+          <div class="stat-label">Uptime</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--orange">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </div>
+        <div>
+          <div class="stat-value" id="statCharacter">None</div>
+          <div class="stat-label">Active Character</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-4">
+      <div class="card-title">Quick Setup Checklist</div>
+      <div class="checklist">
+        <div class="check-item" id="chkCreds">
+          <div class="check-icon"></div>
+          <div>
+            <strong>Instagram Credentials</strong>
+            <span>Username and password in Configuration</span>
+          </div>
+          <a href="#" class="check-link" data-goto="config">Configure →</a>
+        </div>
+        <div class="check-item" id="chkKeys">
+          <div class="check-icon"></div>
+          <div>
+            <strong>Gemini API Keys</strong>
+            <span>At least one key for AI content generation</span>
+          </div>
+          <a href="#" class="check-link" data-goto="config">Configure →</a>
+        </div>
+        <div class="check-item" id="chkChar">
+          <div class="check-icon"></div>
+          <div>
+            <strong>Agent Character</strong>
+            <span>Personality and style for your AI agent</span>
+          </div>
+          <a href="#" class="check-link" data-goto="characters">Select →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-4">
+      <div class="card-title">Recent Activity</div>
+      <div id="recentLogs" class="log-mini"></div>
+    </div>
+  </div>
+
+  <!-- ── CHARACTERS PAGE ────────────────────────────── -->
+  <div class="page" id="page-characters">
+    <div class="page-header">
+      <h1>Characters</h1>
+      <button class="btn btn-primary" id="btnNewChar">+ New Character</button>
+    </div>
+    <p class="page-desc">A character defines your agent's personality, tone, and style on Instagram.</p>
+
+    <div id="charactersList" class="characters-grid"></div>
+
+    <!-- New character form (hidden by default) -->
+    <div class="card mt-4" id="newCharForm" style="display:none">
+      <div class="card-title">Create New Character</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Character Name <span class="required">*</span></label>
+          <input type="text" id="charName" placeholder="e.g. TechGuru AI" />
+        </div>
+        <div class="form-group">
+          <label>Platform</label>
+          <select id="charClients">
+            <option value="Instagram">Instagram</option>
+            <option value="Instagram,Twitter">Instagram + Twitter</option>
+          </select>
+        </div>
+        <div class="form-group form-group--full">
+          <label>Short Bio</label>
+          <textarea id="charBio" rows="2" placeholder="What does this character do or represent?"></textarea>
+        </div>
+        <div class="form-group form-group--full">
+          <label>Topics (comma-separated)</label>
+          <input type="text" id="charTopics" placeholder="e.g. AI, technology, innovation, startups" />
+        </div>
+        <div class="form-group form-group--full">
+          <label>Writing Style</label>
+          <input type="text" id="charStyle" placeholder="e.g. professional, inspiring, concise" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" id="btnCancelChar">Cancel</button>
+        <button class="btn btn-primary" id="btnSaveChar">Create Character</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TRAINING PAGE ──────────────────────────────── -->
+  <div class="page" id="page-training">
+    <div class="page-header">
+      <h1>Training</h1>
+    </div>
+    <p class="page-desc">Train your agent by feeding it content. The agent learns your tone, topics, and style from these sources.</p>
+
+    <div class="training-grid">
+      <div class="card training-card">
+        <div class="training-icon">▶</div>
+        <div class="card-title">YouTube Video</div>
+        <p>Paste a YouTube URL and the agent will extract the transcript and learn from it.</p>
+        <div class="form-group mt-2">
+          <input type="url" id="ytUrl" placeholder="https://youtube.com/watch?v=..." />
+        </div>
+        <button class="btn btn-primary mt-2" id="btnTrainYT">Train from Video</button>
+        <div class="train-status" id="ytStatus"></div>
+      </div>
+
+      <div class="card training-card">
+        <div class="training-icon">🌐</div>
+        <div class="card-title">Website / Portfolio</div>
+        <p>Enter a website URL and the agent will scrape and learn from all its content.</p>
+        <div class="form-group mt-2">
+          <input type="url" id="webUrl" placeholder="https://yourwebsite.com" />
+        </div>
+        <button class="btn btn-primary mt-2" id="btnTrainWeb">Train from Website</button>
+        <div class="train-status" id="webStatus"></div>
+      </div>
+
+      <div class="card training-card">
+        <div class="training-icon">📄</div>
+        <div class="card-title">File Upload</div>
+        <p>Upload a PDF, Word document, CSV, or text file to train the agent.</p>
+        <div class="upload-drop mt-2" id="fileDrop">
+          <div>Drag &amp; drop or <label class="upload-link">browse<input type="file" id="fileInput" accept=".pdf,.doc,.docx,.csv,.txt" /></label></div>
+          <div class="upload-hint">PDF, DOC, DOCX, CSV, TXT</div>
+        </div>
+        <div class="train-status" id="fileStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CONFIGURATION PAGE ─────────────────────────── -->
+  <div class="page" id="page-config">
+    <div class="page-header">
+      <h1>Configuration</h1>
+    </div>
+    <p class="page-desc">Set your credentials and API keys. These are saved to your <code>.env</code> file.</p>
+
+    <div class="card">
+      <div class="card-title">Instagram Account</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Instagram Username</label>
+          <input type="text" id="cfgIGUser" placeholder="your_instagram_username" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label>Instagram Password</label>
+          <div class="input-with-toggle">
+            <input type="password" id="cfgIGPass" placeholder="your_password" autocomplete="off" />
+            <button class="toggle-vis" data-target="cfgIGPass">Show</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-4">
+      <div class="card-title">Database</div>
+      <div class="form-group">
+        <label>MongoDB URI</label>
+        <input type="text" id="cfgMongo" placeholder="mongodb://localhost:27017/instagram-ai-agent" />
+        <div class="field-hint">Leave blank to skip database storage.</div>
+      </div>
+    </div>
+
+    <div class="card mt-4">
+      <div class="card-title">Gemini API Keys</div>
+      <div class="gemini-info">
+        <strong id="cfgKeyCount">0 keys configured</strong>
+        <span>Each key allows ~1,500 requests per day. Add multiple for higher volume.</span>
+      </div>
+      <div class="form-group mt-2">
+        <label>Paste API Keys (one per line)</label>
+        <textarea id="cfgGeminiKeys" rows="6" placeholder="AIzaSy...&#10;AIzaSy...&#10;AIzaSy..."></textarea>
+        <div class="field-hint">Get free keys at <strong>aistudio.google.com</strong></div>
+      </div>
+    </div>
+
+    <div class="card mt-4">
+      <div class="card-title">Environment</div>
+      <div class="form-group">
+        <label>Node Environment</label>
+        <select id="cfgEnv">
+          <option value="development">Development</option>
+          <option value="production">Production</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions mt-4">
+      <button class="btn btn-primary" id="btnSaveConfig">Save Configuration</button>
+      <div id="configMsg" class="save-msg"></div>
+    </div>
+  </div>
+
+  <!-- ── LOGS PAGE ──────────────────────────────────── -->
+  <div class="page" id="page-logs">
+    <div class="page-header">
+      <h1>Activity Logs</h1>
+      <div class="header-actions">
+        <button class="btn btn-ghost" id="btnClearLogs">Clear</button>
+        <div class="live-badge" id="liveBadge">● LIVE</div>
+      </div>
+    </div>
+    <div class="card log-container" id="logContainer"></div>
+  </div>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
