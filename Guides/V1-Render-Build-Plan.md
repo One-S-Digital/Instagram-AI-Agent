@@ -118,11 +118,14 @@ Create `render.yaml` defining:
 ## Required environment variables
 - `MONGODB_URI`
 - `JWT_SECRET`
-- `REDIS_URL`
+- `REDIS_URL` (if/when BullMQ replaces the Mongo-backed V1 fallback queue)
 - `QUEUE_NAME`
-- Gemini keys must be set as explicit variables (Render does not support wildcard env names):
-  - `GEMINI_API_KEY_1` ... `GEMINI_API_KEY_50` (matching current key-rotation code), or
-  - a single consolidated key strategy after refactor.
+- `OPENROUTER_API_KEY`
+- `OPENROUTER_FREE_MODELS` as a comma-separated list of explicit free model IDs. Do not use `openrouter/free` for this app's default ordering because the app should try named free models before paid fallback models.
+  - Default: `deepseek/deepseek-r1:free,qwen/qwen3-coder:free,meta-llama/llama-3.3-70b-instruct:free,google/gemma-3-12b-it:free`
+- `OPENROUTER_PAID_FALLBACK_MODELS` as exactly two comma-separated paid fallback model IDs.
+  - Default: `mistralai/magistral-small-2506,meta-llama/llama-3.1-8b-instruct`
+- `OPENROUTER_SITE_URL` and `OPENROUTER_APP_NAME` (optional attribution headers)
 - `IGusername`, `IGpassword` (or account vault integration later)
 
 > All secrets must be configured in Render's environment variable settings (or secret files) and never committed to this repository.

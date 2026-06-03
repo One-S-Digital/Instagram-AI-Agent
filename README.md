@@ -12,7 +12,7 @@ Before using the automation features, you can personalize the agent by training 
 ## Features
 
 - **Instagram Automation**: Automatically log in, post photos, like posts, and leave thoughtful comments.
-- **AI-Powered Content Generation**: Use Google Generative AI to create engaging captions and comments.
+- **AI-Powered Content Generation**: Use OpenRouter models to create engaging captions and comments, trying explicit free models first and then the two cheapest configured paid fallbacks.
 - **Proxy Support**: Use proxies to manage multiple accounts and avoid rate limits.
 - **Cookie Management**: Save and load cookies to maintain sessions across restarts.
 
@@ -46,6 +46,12 @@ Before using the automation features, you can personalize the agent by training 
    Xpassword= #Twitter password
 
    MONGODB_URI= #MongoDB URI
+
+   OPENROUTER_API_KEY= #OpenRouter API key
+   # Optional: comma-separated explicit free models (do not use openrouter/free auto-router)
+   OPENROUTER_FREE_MODELS=deepseek/deepseek-r1:free,qwen/qwen3-coder:free,meta-llama/llama-3.3-70b-instruct:free,google/gemma-3-12b-it:free
+   # Optional: the two cheapest paid fallback models to try after free models fail/rate-limit
+   OPENROUTER_PAID_FALLBACK_MODELS=mistralai/magistral-small-2506,meta-llama/llama-3.1-8b-instruct
    ```
 
 ## MongoDB Setup (Using Docker)
@@ -140,7 +146,7 @@ This project is licensed under the MIT License. See the LICENSE file for details
 
 ## Acknowledgements
 
-- [Google Generative AI](https://ai.google/tools/) for providing the AI models.
+- [OpenRouter](https://openrouter.ai/) for unified access to free and paid fallback LLMs.
 - [Puppeteer](https://github.com/puppeteer/puppeteer) for browser automation.
 - [puppeteer-extra](https://github.com/berstend/puppeteer-extra) for additional plugins and enhancements.
 ## Deployment Planning
@@ -173,3 +179,6 @@ Serve `frontend/` as a static site (Render Static Site). The UI follows shadcn-s
 - `ADMIN_USERNAME` (optional, defaults to `admin`)
 - `COOKIE_DIR` (worker only, defaults to `/data/cookies`)
 - `QUEUE_NAME` (optional, defaults to `instagram-jobs`)
+- `OPENROUTER_API_KEY`
+- `OPENROUTER_FREE_MODELS` (optional comma-separated list; defaults to explicit `:free` models and intentionally excludes `openrouter/free` auto-routing)
+- `OPENROUTER_PAID_FALLBACK_MODELS` (optional comma-separated list; defaults to `mistralai/magistral-small-2506,meta-llama/llama-3.1-8b-instruct`)
