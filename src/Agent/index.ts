@@ -1,46 +1,154 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import axios from "axios";
 import logger from "../config/logger";
-import { geminiApiKeys } from "../secret";
-import { handleError } from "../utils";
+import {
+    openRouterApiKey,
+    openRouterAppName,
+    openRouterFreeModels,
+    openRouterPaidFallbackModels,
+    openRouterSiteUrl,
+} from "../secret";
 import { InstagramCommentSchema } from "./schema";
 import fs from "fs";
 import path from "path";
 import * as readlineSync from "readline-sync";
 
-export async function runAgent(schema: InstagramCommentSchema, prompt: string): Promise<any> {
-    let currentApiKeyIndex = 0;  
-    let geminiApiKey = geminiApiKeys[currentApiKeyIndex];
+const OPENROUTER_CHAT_COMPLETIONS_URL = "https://openrouter.ai/api/v1/chat/completions";
 
-    if (!geminiApiKey) {
-        logger.error("No Gemini API key available.");
-        return "No API key available.";
-    }
-    const generationConfig = {
-        responseMimeType: "application/json",
-        responseSchema: schema,
-    };
+interface OpenRouterMessage {
+    role: "system" | "user" | "assistant";
+    content: string;
+}
 
-    const googleAI = new GoogleGenerativeAI(geminiApiKey);
-    const model = googleAI.getGenerativeModel({
-        model: "gemini-2.0-flash",
-        generationConfig,
-    });
+interface OpenRouterResponse {
+    choices?: Array<{
+        message?: {
+            content?: string;
+        };
+    }>;
+    model?: string;
+}
+
+const extractJsonPayload = (responseText: string): unknown => {
+    const trimmed = responseText.trim();
 
     try {
-        const result = await model.generateContent(prompt);
-
-        if (!result || !result.response) {
-            logger.info("No response received from the AI model. || Service Unavailable");
-            return "Service unavailable!";
+        return JSON.parse(trimmed);
+    } catch {
+        const fencedJson = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+        if (fencedJson?.[1]) {
+            return JSON.parse(fencedJson[1]);
         }
 
-        const responseText = result.response.text();
-        const data = JSON.parse(responseText);
+        const firstArray = trimmed.indexOf("[");
+        const lastArray = trimmed.lastIndexOf("]");
+        if (firstArray >= 0 && lastArray > firstArray) {
+            return JSON.parse(trimmed.slice(firstArray, lastArray + 1));
+        }
 
-        return data;
-    } catch (error) {
-        await handleError(error, currentApiKeyIndex, schema, prompt, runAgent);
+        const firstObject = trimmed.indexOf("{");
+        const lastObject = trimmed.lastIndexOf("}");
+        if (firstObject >= 0 && lastObject > firstObject) {
+            return JSON.parse(trimmed.slice(firstObject, lastObject + 1));
+        }
+
+        throw new Error("OpenRouter response did not contain valid JSON.");
     }
+};
+
+const createPromptMessages = (schema: InstagramCommentSchema, prompt: string): OpenRouterMessage[] => [
+    {
+        role: "system",
+        content: [
+            "You generate concise Instagram engagement comments.",
+            "Return only valid JSON with no markdown, no prose, and no code fences.",
+            "The JSON must match the provided schema exactly.",
+        ].join(" "),
+    },
+    {
+        role: "user",
+        content: `${prompt}\n\nJSON schema intent:\n${JSON.stringify(schema, null, 2)}`,
+    },
+];
+
+const getOpenRouterHeaders = (): Record<string, string> => {
+    const headers: Record<string, string> = {
+        Authorization: `Bearer ${openRouterApiKey}`,
+        "Content-Type": "application/json",
+        "X-Title": openRouterAppName,
+    };
+
+    if (openRouterSiteUrl) {
+        headers["HTTP-Referer"] = openRouterSiteUrl;
+    }
+
+    return headers;
+};
+
+const getModelAttemptOrder = (): string[] => {
+    const freeModels = openRouterFreeModels.filter((model) => model !== "openrouter/free");
+    return [...freeModels, ...openRouterPaidFallbackModels];
+};
+
+const getErrorMessage = (error: unknown): string => {
+    if (axios.isAxiosError(error)) {
+        const status = error.response?.status;
+        const responseData = error.response?.data;
+        const upstreamMessage = typeof responseData === "object" && responseData && "error" in responseData
+            ? JSON.stringify(responseData.error)
+            : error.message;
+        return status ? `HTTP ${status}: ${upstreamMessage}` : error.message;
+    }
+
+    return error instanceof Error ? error.message : String(error);
+};
+
+const generateWithModel = async (model: string, schema: InstagramCommentSchema, prompt: string): Promise<unknown> => {
+    const response = await axios.post<OpenRouterResponse>(
+        OPENROUTER_CHAT_COMPLETIONS_URL,
+        {
+            model,
+            messages: createPromptMessages(schema, prompt),
+            temperature: 0.7,
+            max_tokens: 500,
+        },
+        { headers: getOpenRouterHeaders(), timeout: 60000 }
+    );
+
+    const responseText = response.data.choices?.[0]?.message?.content;
+    if (!responseText) {
+        throw new Error(`OpenRouter model ${model} returned an empty response.`);
+    }
+
+    return extractJsonPayload(responseText);
+};
+
+export async function runAgent(schema: InstagramCommentSchema, prompt: string): Promise<any> {
+    if (!openRouterApiKey) {
+        logger.error("No OpenRouter API key available. Set OPENROUTER_API_KEY.");
+        return [];
+    }
+
+    const models = getModelAttemptOrder();
+    if (models.length === 0) {
+        logger.error("No OpenRouter models configured. Set OPENROUTER_FREE_MODELS or OPENROUTER_PAID_FALLBACK_MODELS.");
+        return [];
+    }
+
+    let lastError = "No model attempts were made.";
+    for (const model of models) {
+        try {
+            logger.info(`Generating content with OpenRouter model: ${model}`);
+            const result = await generateWithModel(model, schema, prompt);
+            logger.info(`OpenRouter model succeeded: ${model}`);
+            return result;
+        } catch (error) {
+            lastError = getErrorMessage(error);
+            logger.warn(`OpenRouter model failed (${model}); trying next fallback. ${lastError}`);
+        }
+    }
+
+    logger.error(`All OpenRouter models failed. Last error: ${lastError}`);
+    return [];
 }
 
 export function chooseCharacter(): any {
