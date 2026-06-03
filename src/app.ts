@@ -13,7 +13,8 @@ dotenv.config();
 
 const app: Application = express();
 
-connectDB();
+// Only connect to DB when a URI is configured
+if (process.env.MONGODB_URI) connectDB();
 
 // Patch logger so all log calls also stream to the dashboard
 const origInfo  = logger.info.bind(logger);
