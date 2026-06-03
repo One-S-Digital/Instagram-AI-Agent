@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riona · Instagram AI Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ── Login page ─────────────────────────────────────────────────────────── -->
+<div id="page-login" class="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+        <rect width="40" height="40" rx="12" fill="#8b5cf6"/>
+        <path d="M20 8C13.4 8 8 13.4 8 20s5.4 12 12 12 12-5.4 12-12S26.6 8 20 8zm0 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm0 17c-3 0-5.7-1.5-7.3-3.8.1-2.4 4.9-3.7 7.3-3.7s7.2 1.3 7.3 3.7C25.7 29.5 23 31 20 31z" fill="white"/>
+      </svg>
+    </div>
+    <h1>Riona Agent</h1>
+    <p class="login-sub">Instagram AI automation dashboard</p>
+    <div class="field">
+      <label for="loginUser">Username</label>
+      <input id="loginUser" type="text" value="admin" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label for="loginPass">Password</label>
+      <input id="loginPass" type="password" placeholder="admin" autocomplete="current-password" />
+    </div>
+    <button id="loginBtn" class="btn-primary full-width">Sign in</button>
+    <p id="loginError" class="error-text"></p>
+  </div>
+</div>
+
+<!-- ── Main layout ────────────────────────────────────────────────────────── -->
+<div id="main-layout" class="hidden">
+
+  <aside id="sidebar">
+    <div class="sidebar-brand">
+      <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+        <rect width="40" height="40" rx="10" fill="#8b5cf6"/>
+        <path d="M20 8C13.4 8 8 13.4 8 20s5.4 12 12 12 12-5.4 12-12S26.6 8 20 8zm0 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm0 17c-3 0-5.7-1.5-7.3-3.8.1-2.4 4.9-3.7 7.3-3.7s7.2 1.3 7.3 3.7C25.7 29.5 23 31 20 31z" fill="white"/>
+      </svg>
+      <span class="brand-name">Riona</span>
+    </div>
+
+    <nav>
+      <a class="nav-item active" data-page="dashboard">
+        <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-item" data-page="jobs">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.4-1.4L12 14.2l7.6-7.6L21 8l-9 9z"/></svg>
+        <span>Jobs</span>
+      </a>
+      <a class="nav-item" data-page="characters">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        <span>Characters</span>
+      </a>
+      <a class="nav-item" data-page="training">
+        <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.9V17h2V9L12 3zm-5 8.2v3.3L12 17l5-2.5v-3.3L12 14l-5-2.8z"/></svg>
+        <span>Training</span>
+      </a>
+      <a class="nav-item" data-page="config">
+        <svg viewBox="0 0 24 24"><path d="M19.1 12.9c0-.3.1-.6.1-.9s0-.6-.1-.9l2-1.5c.2-.1.2-.4.1-.6l-1.9-3.2c-.1-.2-.4-.3-.6-.2l-2.3.9c-.5-.4-1-.7-1.6-.9l-.4-2.5c0-.2-.3-.4-.5-.4h-3.8c-.3 0-.5.2-.5.4l-.4 2.5c-.6.2-1.1.5-1.6.9l-2.3-.9c-.2-.1-.5 0-.6.2L4.8 9c-.1.2-.1.5.1.6l2 1.5c0 .3-.1.6-.1.9s0 .6.1.9l-2 1.5c-.2.1-.2.4-.1.6l1.9 3.2c.1.2.4.3.6.2l2.3-.9c.5.4 1 .7 1.6.9l.4 2.5c0 .2.3.4.5.4h3.8c.3 0 .5-.2.5-.4l.4-2.5c.6-.2 1.1-.5 1.6-.9l2.3.9c.2.1.5 0 .6-.2l1.9-3.2c.1-.2.1-.5-.1-.6l-2-1.5zm-7.1 2.6c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5z"/></svg>
+        <span>Config</span>
+      </a>
+      <a class="nav-item" data-page="logs">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 14H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+        <span>Logs</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span id="statusDot" class="status-dot offline"></span>
+      <span id="statusLabel">Checking…</span>
+      <button id="logoutBtn" class="btn-ghost small" title="Sign out">↩</button>
+    </div>
+  </aside>
+
+  <main id="content">
+
+    <!-- Dashboard ──────────────────────────────────────────────────────────── -->
+    <section id="page-dashboard" class="page active">
+      <div class="page-header">
+        <h2>Dashboard</h2>
+        <button id="submitJobBtn" class="btn-primary">+ New Job</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Queued</div>
+          <div id="statQueued" class="stat-value">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Running</div>
+          <div id="statRunning" class="stat-value">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Completed</div>
+          <div id="statCompleted" class="stat-value">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Failed</div>
+          <div id="statFailed" class="stat-value">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Character</div>
+          <div id="statCharacter" class="stat-value small">None selected</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">MongoDB</div>
+          <div id="statMongo" class="stat-value small">Checking…</div>
+        </div>
+      </div>
+
+      <div class="section-header"><h3>Recent Jobs</h3></div>
+      <div id="recentJobsTable" class="jobs-table-wrap">
+        <p class="muted-text">No jobs yet.</p>
+      </div>
+    </section>
+
+    <!-- Jobs ───────────────────────────────────────────────────────────────── -->
+    <section id="page-jobs" class="page">
+      <div class="page-header"><h2>Jobs</h2></div>
+
+      <div class="card">
+        <h3>Submit a Job</h3>
+        <div class="form-row">
+          <div class="field full-width">
+            <label for="jobType">Job Type</label>
+            <select id="jobType">
+              <option value="runHashtagEngagement">runHashtagEngagement — like &amp; comment on hashtag posts</option>
+              <option value="processPostUrl">processPostUrl — process a single post URL</option>
+              <option value="loginAndSaveSession">loginAndSaveSession — refresh login session</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="payloadHashtag" class="payload-group form-row">
+          <div class="field">
+            <label for="payloadHashtag_tag">Hashtag <span class="badge muted">without #</span></label>
+            <input id="payloadHashtag_tag" type="text" placeholder="e.g. ai" />
+          </div>
+          <div class="field">
+            <label for="payloadHashtag_max">Max Posts (1–50)</label>
+            <input id="payloadHashtag_max" type="number" value="5" min="1" max="50" />
+          </div>
+        </div>
+
+        <div id="payloadPostUrl" class="payload-group form-row hidden">
+          <div class="field full-width">
+            <label for="payloadPostUrl_url">Post URL</label>
+            <input id="payloadPostUrl_url" type="url" placeholder="https://www.instagram.com/p/..." />
+          </div>
+        </div>
+
+        <div id="payloadSession" class="payload-group form-row hidden">
+          <div class="field">
+            <label for="payloadSession_account">Account name</label>
+            <input id="payloadSession_account" type="text" placeholder="default" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button id="enqueueBtn" class="btn-primary">Submit Job</button>
+          <span id="jobSubmitStatus" class="status-text"></span>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h3>Job Queue</h3>
+        <button id="refreshJobsBtn" class="btn-ghost small">↻ Refresh</button>
+      </div>
+      <div id="jobsTableWrap" class="jobs-table-wrap">
+        <p class="muted-text">No jobs.</p>
+      </div>
+
+      <div id="jobDetail" class="card hidden">
+        <div class="job-detail-header">
+          <h3 id="jobDetailTitle">Job Detail</h3>
+          <button id="closeJobDetail" class="btn-ghost small">✕ Close</button>
+        </div>
+        <pre id="jobDetailBody" class="log-pre"></pre>
+      </div>
+    </section>
+
+    <!-- Characters ─────────────────────────────────────────────────────────── -->
+    <section id="page-characters" class="page">
+      <div class="page-header">
+        <h2>Characters</h2>
+        <button id="newCharBtn" class="btn-primary">+ New Character</button>
+      </div>
+      <p class="page-desc">Characters define the AI's personality when generating Instagram comments.</p>
+
+      <div id="charGrid" class="char-grid">
+        <p class="muted-text">Loading…</p>
+      </div>
+
+      <div id="newCharForm" class="card hidden">
+        <h3>Create Character</h3>
+        <div class="form-row">
+          <div class="field">
+            <label>Name</label>
+            <input id="charName" type="text" placeholder="e.g. TechGuru" />
+          </div>
+          <div class="field">
+            <label>Bio</label>
+            <input id="charBio" type="text" placeholder="One-line bio" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Style</label>
+            <input id="charStyle" type="text" placeholder="e.g. concise and inspiring" />
+          </div>
+          <div class="field">
+            <label>Topics <span class="badge muted">comma-separated</span></label>
+            <input id="charTopics" type="text" placeholder="e.g. AI, tech, startups" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="createCharBtn" class="btn-primary">Create</button>
+          <button id="cancelCharBtn" class="btn-ghost">Cancel</button>
+          <span id="charStatus" class="status-text"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Training ───────────────────────────────────────────────────────────── -->
+    <section id="page-training" class="page">
+      <div class="page-header"><h2>Training</h2></div>
+      <p class="page-desc">Teach the agent new content to improve its comment quality.</p>
+
+      <div class="training-grid">
+        <div class="card">
+          <div class="training-icon">▶</div>
+          <h3>YouTube Video</h3>
+          <p>Extract transcript from a YouTube video and train the agent on it.</p>
+          <div class="field">
+            <label for="ytUrl">YouTube URL</label>
+            <input id="ytUrl" type="url" placeholder="https://youtube.com/watch?v=..." />
+          </div>
+          <button id="trainYtBtn" class="btn-primary">Start Training</button>
+          <p id="ytStatus" class="status-text"></p>
+        </div>
+
+        <div class="card">
+          <div class="training-icon">🌐</div>
+          <h3>Website / URL</h3>
+          <p>Scrape a website and extract all text for the agent to learn from.</p>
+          <div class="field">
+            <label for="webUrl">Website URL</label>
+            <input id="webUrl" type="url" placeholder="https://example.com" />
+          </div>
+          <button id="trainWebBtn" class="btn-primary">Start Scraping</button>
+          <p id="webStatus" class="status-text"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Config ─────────────────────────────────────────────────────────────── -->
+    <section id="page-config" class="page">
+      <div class="page-header"><h2>Configuration</h2></div>
+
+      <form id="configForm">
+        <div class="config-section">
+          <h3>Instagram</h3>
+          <div class="form-row">
+            <div class="field">
+              <label for="cfgIGuser">Username</label>
+              <input id="cfgIGuser" name="IGusername" type="text" placeholder="your_instagram_username" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="cfgIGpass">Password</label>
+              <input id="cfgIGpass" name="IGpassword" type="password" placeholder="unchanged" autocomplete="new-password" />
+            </div>
+          </div>
+        </div>
+
+        <div class="config-section">
+          <h3>OpenRouter <span class="badge">AI Engine</span></h3>
+          <p class="field-hint">One API key covers all models. Free at <strong>openrouter.ai</strong> — free models are tried first, paid fallbacks only if they fail.</p>
+          <div class="form-row">
+            <div class="field full-width">
+              <label for="cfgORKey">API Key</label>
+              <input id="cfgORKey" name="OPENROUTER_API_KEY" type="password" placeholder="unchanged" autocomplete="new-password" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field full-width">
+              <label for="cfgORFree">Free Models <span class="badge muted">comma-separated, tried in order</span></label>
+              <input id="cfgORFree" name="OPENROUTER_FREE_MODELS" type="text"
+                placeholder="deepseek/deepseek-r1:free,qwen/qwen3-coder:free,meta-llama/llama-3.3-70b-instruct:free,google/gemma-3-12b-it:free" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field full-width">
+              <label for="cfgORPaid">Paid Fallback Models <span class="badge muted">max 2</span></label>
+              <input id="cfgORPaid" name="OPENROUTER_PAID_FALLBACK_MODELS" type="text"
+                placeholder="mistralai/magistral-small-2506,meta-llama/llama-3.1-8b-instruct" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="cfgORSite">Site URL <span class="badge muted">optional</span></label>
+              <input id="cfgORSite" name="OPENROUTER_SITE_URL" type="url" placeholder="https://yoursite.com" />
+            </div>
+            <div class="field">
+              <label for="cfgORApp">App Name <span class="badge muted">optional</span></label>
+              <input id="cfgORApp" name="OPENROUTER_APP_NAME" type="text" placeholder="Instagram-AI-Agent" />
+            </div>
+          </div>
+        </div>
+
+        <div class="config-section">
+          <h3>Database <span class="badge muted">optional</span></h3>
+          <p class="field-hint">Required for the job queue. Leave blank to run without MongoDB.</p>
+          <div class="form-row">
+            <div class="field full-width">
+              <label for="cfgMongo">MongoDB URI</label>
+              <input id="cfgMongo" name="MONGODB_URI" type="text" placeholder="mongodb+srv://..." autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <div class="config-section">
+          <h3>Dashboard Auth</h3>
+          <div class="form-row">
+            <div class="field">
+              <label for="cfgAdminUser">Admin Username</label>
+              <input id="cfgAdminUser" name="ADMIN_USERNAME" type="text" placeholder="admin" />
+            </div>
+            <div class="field">
+              <label for="cfgAdminPass">Admin Password</label>
+              <input id="cfgAdminPass" name="ADMIN_PASSWORD" type="password" placeholder="unchanged" autocomplete="new-password" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field full-width">
+              <label for="cfgJWT">JWT Secret <span class="badge muted">signs login tokens — change this!</span></label>
+              <input id="cfgJWT" name="JWT_SECRET" type="password" placeholder="unchanged" autocomplete="new-password" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Save Configuration</button>
+          <span id="configStatus" class="status-text"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Logs ───────────────────────────────────────────────────────────────── -->
+    <section id="page-logs" class="page">
+      <div class="page-header">
+        <h2>Live Logs</h2>
+        <button id="clearLogsBtn" class="btn-ghost small">Clear</button>
+      </div>
+      <div id="logContainer" class="log-pre"></div>
+    </section>
+
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
