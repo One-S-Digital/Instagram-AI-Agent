@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Instagram Agent V1 Dashboard</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <section class="card">
+        <h1>Instagram Agent V1</h1>
+        <p class="muted">Shadcn-inspired dashboard for API + worker orchestration.</p>
+
+        <div class="field-row">
+          <label for="apiBaseUrl">API Base URL</label>
+          <input id="apiBaseUrl" class="input" value="http://localhost:3000" />
+        </div>
+        <div class="grid two">
+          <div class="field-row">
+            <label for="username">Username</label>
+            <input id="username" class="input" value="admin" />
+          </div>
+          <div class="field-row">
+            <label for="password">Password</label>
+            <input id="password" type="password" class="input" placeholder="••••••" />
+          </div>
+        </div>
+        <button id="loginBtn" class="btn">Login</button>
+        <p id="authStatus" class="muted">Not authenticated</p>
+      </section>
+
+      <section class="card">
+        <h2>Submit Job</h2>
+        <div class="grid two">
+          <div class="field-row">
+            <label for="jobType">Job Type</label>
+            <select id="jobType" class="input">
+              <option value="runHashtagEngagement">runHashtagEngagement</option>
+              <option value="processPostUrl">processPostUrl</option>
+              <option value="loginAndSaveSession">loginAndSaveSession</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="payload">Payload (JSON)</label>
+            <textarea id="payload" class="input textarea">{"hashtag":"ai","maxPosts":2}</textarea>
+          </div>
+        </div>
+        <button id="submitJobBtn" class="btn">Submit job</button>
+        <p id="jobCreateStatus" class="muted"></p>
+      </section>
+
+      <section class="card">
+        <h2>Track Job</h2>
+        <div class="grid two">
+          <div class="field-row">
+            <label for="jobId">Job ID</label>
+            <input id="jobId" class="input" placeholder="Mongo ObjectId" />
+          </div>
+          <div class="field-row">
+            <label for="pollBtn">Polling</label>
+            <button id="pollBtn" class="btn secondary">Fetch status</button>
+          </div>
+        </div>
+        <pre id="jobStatus" class="terminal">No job loaded yet.</pre>
+      </section>
+    </main>
+
+    <script src="./main.js"></script>
+  </body>
+</html>
